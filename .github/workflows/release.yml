@@ -1,0 +1,50 @@
+# On a tag v*: build Linux and Windows x86-64-v3 binaries, check their bench, and attach
+# them to a draft release.
+name: release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  BENCH: 15199202
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchains
+        run: |
+          rustup toolchain install stable --profile minimal --target x86_64-pc-windows-gnu
+          sudo apt-get update
+          sudo apt-get install -y mingw-w64 wine64
+      - name: Network
+        run: tools/fetch_net.sh
+      - name: Linux (static-pie)
+        run: |
+          cargo build --release
+          test "$(target/release/logistician bench 2>/dev/null | tail -1 | cut -d' ' -f1)" = "$BENCH"
+          mkdir -p dist
+          cp target/release/logistician "dist/logistician-${GITHUB_REF_NAME}-linux-x86-64-v3"
+      - name: Windows (cross-compiled with MinGW)
+        env:
+          CC: x86_64-w64-mingw32-gcc
+          AR: x86_64-w64-mingw32-ar
+          RUSTFLAGS: -C target-cpu=x86-64-v3 -C target-feature=+crt-static
+        run: |
+          cargo build --release --target x86_64-pc-windows-gnu
+          exe=target/x86_64-pc-windows-gnu/release/logistician.exe
+          test "$(wine64 "$exe" bench 2>/dev/null | tr -d '\r' | tail -1 | cut -d' ' -f1)" = "$BENCH"
+          cp "$exe" "dist/logistician-${GITHUB_REF_NAME}-windows-x86-64-v3.exe"
+      - name: Draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist && sha256sum * > SHA256SUMS && cd ..
+          gh release create "$GITHUB_REF_NAME" dist/* --draft --title "Logistician $GITHUB_REF_NAME" \
+            --notes "Bench: $BENCH. x86-64-v3 (AVX2) builds with the network inside; checksums in SHA256SUMS."

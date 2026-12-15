@@ -1,0 +1,40 @@
+[package]
+name = "logistician"
+version = "1.0.0"
+edition = "2021"
+publish = false
+build = "build.rs"
+description = "A UCI chess engine"
+license = "GPL-3.0-or-later"
+repository = "https://github.com/JNC4/logistician"
+
+[lib]
+name = "logistician"
+path = "src/lib.rs"
+
+[[bin]]
+name = "logistician"
+path = "src/main.rs"
+
+[dependencies]
+
+[features]
+default = ["syzygy"]
+# Syzygy probing through the vendored Fathom library.
+syzygy = []
+# PEXT instead of magic multiplication for slider attacks: only for CPUs with fast PEXT.
+pext = []
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+debug = false
+incremental = false
+
+# Tests run optimised but keep debug assertions and overflow checks.
+[profile.test]
+opt-level = 3
+debug-assertions = true
+overflow-checks = true

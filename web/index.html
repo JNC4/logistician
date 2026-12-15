@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Logistician | Julius Chandler</title>
+<meta name="description" content="Play Logistician, a chess engine, in your browser.">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="modulepreload" href="engine.js">
+<style>
+/* The frame of juliuschandler.com: the browser's own serif and links, black on white, one
+   650px column under one line of links. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; font-size: 16px; line-height: 1.4; background: #fff; color: #000; }
+.page { max-width: 650px; margin: 50px auto 80px; padding: 0 12px; }
+.nav > :first-child { font-weight: bold; }
+h1 { margin: 0.9em 0 0.8em; font-size: 1.5em; line-height: 1.2; }
+.aside { color: #666; }
+.small { font-size: 0.875em; }
+.num { font-variant-numeric: tabular-nums; }
+.err { color: #b00; }
+
+/* The board: a book's diagram, white and grey squares, the pieces in black line. */
+.board {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  grid-template-rows: repeat(8, 1fr);
+  width: 100%;
+  max-width: 560px;
+  aspect-ratio: 1;
+  margin: 1.4em 0 0.9em;
+  border: 1px solid #000;
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: none;
+}
+.board > p { grid-column: 1 / -1; margin: auto; padding: 1em; text-align: center; }
+.sq {
+  position: relative;
+  display: block;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #fff;
+  font: inherit;
+  color: inherit;
+  cursor: default;
+  -webkit-tap-highlight-color: transparent;
+}
+.sq.dark { background: #ccc; }
+/* The last move: a grey ring on its two squares; the piece picked up: a black one. */
+.sq.last { box-shadow: inset 0 0 0 3px #888; }
+.sq.mine { cursor: grab; }
+.sq.sel { box-shadow: inset 0 0 0 3px #000; }
+.sq.to::after {
+  content: "";
+  position: absolute;
+  inset: 37%;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.3);
+}
+.sq.to.take::after { inset: 3%; background: none; border: 3px solid rgba(0, 0, 0, 0.3); }
+.sq:focus-visible { z-index: 1; outline-offset: -3px; }
+.sq img { display: block; width: 100%; height: 100%; pointer-events: none; }
+.sq.lifted img { opacity: 0.3; }
+.sq .rank, .sq .file { position: absolute; font-size: 11px; line-height: 1; color: #666; pointer-events: none; }
+.sq .rank { left: 3px; top: 3px; }
+.sq .file { right: 3px; bottom: 3px; }
+.ghost { position: fixed; z-index: 10; pointer-events: none; }
+
+.status { margin: 0.3em 0 0.2em; min-height: 1.4em; }
+.detail { margin: 0 0 1em; min-height: 1.4em; }
+.controls { display: flex; flex-wrap: wrap; gap: 0.5em 0.6em; margin: 1em 0; }
+.time { margin: 0 0 1em; }
+.time label { margin-right: 1em; white-space: nowrap; }
+.moves { margin: 1em 0; min-height: 1.4em; }
+progress { width: 100%; max-width: 560px; }
+progress[hidden] { display: none; }
+
+@media (max-width: 600px) {
+  .page { margin-top: 28px; }
+  .sq .rank, .sq .file { font-size: 9px; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+<nav class="nav"><a href="https://www.juliuschandler.com/">Julius Chandler</a></nav>
+
+<h1>Logistician</h1>
+
+<div id="board" class="board" aria-label="The board"><p>The board needs JavaScript and WebAssembly.</p></div>
+<progress id="progress" max="1" value="0" hidden></progress>
+<p id="status" class="status" aria-live="polite"></p>
+<p id="detail" class="detail aside small num"></p>
+
+<p class="controls">
+  <button type="button" id="new-white">New game as White</button>
+  <button type="button" id="new-black">New game as Black</button>
+  <button type="button" id="takeback">Take back</button>
+  <button type="button" id="flip">Turn the board</button>
+</p>
+<p class="time">Time for each of its moves:
+  <label><input type="radio" name="time" value="1000"> 1 second</label>
+  <label><input type="radio" name="time" value="3000" checked> 3 seconds</label>
+  <label><input type="radio" name="time" value="10000"> 10 seconds</label>
+</p>
+<p id="moves" class="moves num"></p>
+
+<p><a href="https://github.com/JNC4/logistician">GitHub</a> · <a href="https://huggingface.co/jnc4/logistician">Hugging Face</a></p>
+</div>
+<script type="module" src="play.js"></script>
+</body>
+</html>
