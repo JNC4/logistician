@@ -2,6 +2,8 @@
 
 # Logistician
 
+"Map out the choke points, where the energy flows, and how the physical infrastructure is maintained; deploy resources [...] and create surplus"
+
 A UCI chess engine with an NNUE evaluation, in Rust.
 
 Play it in your browser: <https://logistician.juliuschandler.com>
